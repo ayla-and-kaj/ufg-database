@@ -1,0 +1,24 @@
+services:
+    database_postgres:
+        image: postgres:latest
+        ports:
+            - 5432:5432
+        environment:
+            POSTGRES_PASSWORD: pass
+            POSTGRES_USER: explorer
+            POSTGRES_DB: explorer
+        volumes:
+            - ${HOME}/postgres-data/:/var/lib/postgresql
+
+    pgweb:
+        container_name: pgweb
+        restart: always
+        image: sosedoff/pgweb
+        ports:
+            - 8081:8081
+        links:
+            - database_postgres:database_postgres
+        environment:
+            - PGWEB_DATABASE_URL=postgres://explorer:pass@database_postgres:5432/explorer?sslmode=disable
+        depends_on:
+            - database_postgres
